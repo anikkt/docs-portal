@@ -1,5 +1,0 @@
-site_name: Document Repository
-theme:
-  name: material
-  features: [search.suggest, navigation.sections]
-plugins: [search]
