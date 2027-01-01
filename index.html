@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Library</title>
+<style>
+  :root { --blue:#0f6cbd; --dark:#0b3a66; --line:#e1e1e1; --bg:#f5f5f5; --text:#242424; --muted:#616161; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; color:var(--text); background:var(--bg); }
+  .hidden { display:none !important; }
+  button { font:inherit; cursor:pointer; }
+  /* login */
+  #login { min-height:100vh; display:flex; align-items:center; justify-content:center; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:32px; width:360px; max-width:92vw; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .card h1 { margin:0 0 4px; font-size:22px; }
+  .card p { margin:0 0 20px; color:var(--muted); font-size:14px; }
+  .card label { display:block; font-size:13px; margin:12px 0 4px; }
+  .card input, .card select { width:100%; padding:9px 10px; border:1px solid #bdbdbd; border-radius:4px; font:inherit; }
+  .primary { background:var(--blue); color:#fff; border:0; border-radius:4px; padding:9px 16px; }
+  .primary:hover { background:#115ea3; }
+  .card .primary { width:100%; margin-top:18px; }
+  .err { color:#b10e1c; font-size:13px; min-height:18px; margin-top:10px; }
+  /* app */
+  #app { display:flex; flex-direction:column; height:100vh; }
+  header { background:var(--dark); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 16px; height:48px; flex:none; }
+  header b { font-weight:600; font-size:16px; }
+  header .right { display:flex; gap:14px; align-items:center; font-size:13px; }
+  header button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:4px; padding:4px 10px; }
+  .body { display:flex; flex:1; min-height:0; }
+  nav { width:230px; background:#fff; border-right:1px solid var(--line); padding:10px 0; overflow:auto; flex:none; }
+  nav .item { display:block; width:100%; text-align:left; border:0; background:none; padding:9px 18px; font-size:14px; border-left:3px solid transparent; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  nav .item:hover { background:#f0f0f0; }
+  nav .item.on { background:#eaf3fb; border-left-color:var(--blue); font-weight:600; }
+  nav .head { padding:10px 18px 4px; font-size:11px; letter-spacing:.06em; color:var(--muted); text-transform:uppercase; }
+  main { flex:1; display:flex; flex-direction:column; min-width:0; background:#fff; }
+  .crumbs { padding:14px 20px 4px; font-size:18px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .crumbs button { border:0; background:none; font-size:18px; color:var(--blue); padding:0; }
+  .crumbs button:hover { text-decoration:underline; }
+  .crumbs span.cur { font-weight:600; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 20px 10px; border-bottom:1px solid var(--line); }
+  .bar button { background:#fff; border:1px solid #c7c7c7; border-radius:4px; padding:6px 12px; font-size:14px; }
+  .bar button:hover:not(:disabled) { background:#f0f0f0; }
+  .bar button:disabled { opacity:.4; cursor:default; }
+  .bar .primary { border:0; }
+  .bar input[type=search] { margin-left:auto; padding:6px 10px; border:1px solid #c7c7c7; border-radius:4px; font:inherit; width:200px; max-width:100%; }
+  .list { flex:1; overflow:auto; position:relative; }
+  .list.drag { outline:3px dashed var(--blue); outline-offset:-8px; background:#f3f9ff; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-weight:600; color:var(--muted); padding:8px 12px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; }
+  td { padding:9px 12px; border-bottom:1px solid #f0f0f0; }
+  tr.row:hover { background:#f7fbff; }
+  tr.sel { background:#eaf3fb; }
+  td.chk, th.chk { width:36px; }
+  .name { border:0; background:none; padding:0; color:var(--text); font-size:14px; text-align:left; }
+  .name:hover { color:var(--blue); text-decoration:underline; }
+  .empty { padding:60px 20px; text-align:center; color:var(--muted); }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#323232; color:#fff; padding:10px 16px; border-radius:6px; font-size:14px; max-width:90vw; z-index:9; }
+  .toast.bad { background:#b10e1c; }
+  .panel { padding:20px; overflow:auto; }
+  .panel h2 { margin:0 0 6px; font-size:18px; }
+  .panel p { color:var(--muted); font-size:14px; margin:0 0 14px; }
+  .inline { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:20px; }
+  .inline label { font-size:13px; display:block; margin-bottom:4px; }
+  .inline select { padding:8px; border:1px solid #bdbdbd; border-radius:4px; font:inherit; min-width:180px; }
+  .link { border:0; background:none; color:var(--blue); padding:0; font-size:14px; }
+  .link:hover { text-decoration:underline; }
+  @media (max-width:720px) { nav { width:150px; } .hide-sm { display:none; } }
+</style>
+</head>
+<body>
+
+<div id="login" class="hidden">
+  <form class="card" id="loginForm">
+    <h1>Document Library</h1>
+    <p>Sign in to view or upload documents.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Sign in</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </form>
+</div>
+
+<div id="setup" class="hidden">
+  <div class="card" style="margin:60px auto">
+    <h1>Setup needed</h1>
+    <p>Open index.html and paste your Supabase project URL and publishable key at the top of the script (SUPABASE_URL and SUPABASE_ANON_KEY).</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <b>Document Library</b>
+    <div class="right"><span id="who"></span><button id="signOut">Sign out</button></div>
+  </header>
+  <div class="body">
+    <nav id="nav"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ====== 1. PASTE YOUR VALUES HERE (Supabase > Project Settings > API) ======
+const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_PUBLISHABLE_KEY";
+// ===========================================================================
+
+const BUCKET = "documents";
+const MAX_MB = 50;
+const PLACEHOLDER = ".emptyFolderPlaceholder";
+
+const state = { user: null, isAdmin: false, perms: {}, folders: [], path: "", items: [], selected: new Set(), view: "files", filter: "" };
+let sb = null;
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) e.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return e;
+}
+
+function toast(msg, bad) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast" + (bad ? " bad" : "");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.add("hidden"), bad ? 6000 : 3000);
+}
+
+function fmtSize(n) {
+  if (n == null) return "";
+  if (n < 1024) return n + " B";
+  if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+  return (n / 1048576).toFixed(1) + " MB";
+}
+function fmtDate(s) {
+  if (!s) return "";
+  const d = new Date(s);
+  return isNaN(d) ? "" : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+function clean(name) {
+  return name.trim().replace(/[^A-Za-z0-9._\-() ]+/g, "_").replace(/^\.+/, "_").slice(0, 120);
+}
+const join = (a, b) => (a ? a + "/" + b : b);
+
+function canWrite(path) {
+  if (state.isAdmin) return true;
+  const top = (path || "").split("/")[0];
+  return !!top && state.perms[top] === true;
+}
+
+// ---------- screens ----------
+function showOnly(id) {
+  for (const s of ["login", "setup", "app"]) $(s).classList.toggle("hidden", s !== id);
+}
+
+async function init() {
+  if (SUPABASE_URL.startsWith("PASTE") || SUPABASE_ANON_KEY.startsWith("PASTE")) return showOnly("setup");
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") showOnly("login"); });
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) await start(data.session.user);
+  else showOnly("login");
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("loginErr").textContent = "";
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) { $("loginErr").textContent = error.message; return; }
+  $("password").value = "";
+  await start(data.user);
+});
+
+$("signOut").addEventListener("click", async () => { await sb.auth.signOut(); showOnly("login"); });
+
+async function start(user) {
+  state.user = user;
+  const prof = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  state.isAdmin = !!(prof.data && prof.data.role === "admin");
+  const perms = await sb.from("folder_perms").select("folder,can_write").eq("user_id", user.id);
+  state.perms = {};
+  (perms.data || []).forEach((p) => { state.perms[p.folder] = p.can_write; });
+  $("who").textContent = user.email + (state.isAdmin ? " (admin)" : "");
+  showOnly("app");
+  await refreshFolders();
+  await openPath("");
+}
+
+async function refreshFolders() {
+  if (state.isAdmin) {
+    const r = await sb.storage.from(BUCKET).list("", { limit: 1000, sortBy: { column: "name", order: "asc" } });
+    state.folders = (r.data || []).filter((x) => x.id === null).map((x) => x.name);
+  } else {
+    state.folders = Object.keys(state.perms).sort();
+  }
+}
+
+// ---------- navigation ----------
+function renderNav() {
+  const nav = $("nav");
+  nav.replaceChildren();
+  nav.append(el("button", { class: "item" + (state.view === "files" && state.path === "" ? " on" : ""), text: "All libraries", onclick: () => openPath("") }));
+  nav.append(el("div", { class: "head", text: "Libraries" }));
+  const top = state.path.split("/")[0];
+  for (const f of state.folders) {
+    nav.append(el("button", { class: "item" + (state.view === "files" && f === top ? " on" : ""), text: f, title: f, onclick: () => openPath(f) }));
+  }
+  if (state.isAdmin) {
+    nav.append(el("div", { class: "head", text: "Admin" }));
+    nav.append(el("button", { class: "item" + (state.view === "access" ? " on" : ""), text: "Manage access", onclick: openAccess }));
+  }
+}
+
+async function openPath(path) {
+  state.view = "files";
+  state.path = path;
+  state.selected.clear();
+  state.filter = "";
+  renderNav();
+  $("main").replaceChildren(el("div", { class: "empty", text: "Loading..." }));
+  let items = [];
+  if (path === "") {
+    items = state.folders.map((n) => ({ name: n, isFolder: true }));
+  } else {
+    const r = await sb.storage.from(BUCKET).list(path, { limit: 1000, sortBy: { column: "name", order: "asc" } });
+    if (r.error) { toast(r.error.message, true); items = []; }
+    items = (r.data || [])
+      .filter((x) => !x.name.startsWith(".empty"))
+      .map((x) => ({ name: x.name, isFolder: x.id === null, size: x.metadata && x.metadata.size, modified: x.updated_at || x.created_at }));
+  }
+  items.sort((a, b) => (b.isFolder - a.isFolder) || a.name.localeCompare(b.name));
+  state.items = items;
+  renderFiles();
+}
+
+function renderFiles() {
+  const main = $("main");
+  main.replaceChildren();
+  const parts = state.path ? state.path.split("/") : [];
+  const crumbs = el("div", { class: "crumbs" });
+  crumbs.append(el("button", { text: "Home", onclick: () => openPath("") }));
+  parts.forEach((p, i) => {
+    crumbs.append(el("span", { text: "›" }));
+    const target = parts.slice(0, i + 1).join("/");
+    if (i === parts.length - 1) crumbs.append(el("span", { class: "cur", text: p }));
+    else crumbs.append(el("button", { text: p, onclick: () => openPath(target) }));
+  });
+  main.append(crumbs);
+
+  const writable = canWrite(state.path);
+  const atRoot = state.path === "";
+  const fileInput = el("input", { type: "file", multiple: true, class: "hidden", onchange: (e) => { uploadFiles([...e.target.files]); e.target.value = ""; } });
+  const sel = [...state.selected];
+  const selFiles = state.items.filter((i) => sel.includes(i.name) && !i.isFolder);
+  const bar = el("div", { class: "bar" },
+    el("button", { class: "primary", text: "Upload", disabled: atRoot || !writable, title: atRoot ? "Open a library first" : "", onclick: () => fileInput.click() }),
+    el("button", { text: "New folder", disabled: !(atRoot ? state.isAdmin : writable), onclick: newFolder }),
+    el("button", { text: "Download", disabled: selFiles.length === 0, onclick: () => downloadSelected(selFiles) }),
+    el("button", { text: "Delete", disabled: sel.length === 0 || !writable || (atRoot && !state.isAdmin), onclick: deleteSelected }),
+    el("button", { text: "Refresh", onclick: async () => { await refreshFolders(); await openPath(state.path); } }),
+    el("input", { type: "search", placeholder: "Filter by name", value: state.filter, oninput: (e) => { state.filter = e.target.value; renderRows(); } }),
+    fileInput
+  );
+  main.append(bar);
+
+  const list = el("div", { class: "list", id: "list" });
+  list.addEventListener("dragover", (e) => { if (writable && !atRoot) { e.preventDefault(); list.classList.add("drag"); } });
+  list.addEventListener("dragleave", () => list.classList.remove("drag"));
+  list.addEventListener("drop", (e) => {
+    e.preventDefault();
+    list.classList.remove("drag");
+    if (writable && !atRoot) uploadFiles([...e.dataTransfer.files]);
+  });
+  main.append(list);
+  renderRows();
+}
+
+function renderRows() {
+  const list = $("list");
+  if (!list) return;
+  const q = state.filter.trim().toLowerCase();
+  const rows = state.items.filter((i) => !q || i.name.toLowerCase().includes(q));
+  list.replaceChildren();
+  if (rows.length === 0) {
+    const msg = state.path === "" && !state.isAdmin ? "No libraries shared with you yet. Ask an admin for access."
+      : state.items.length === 0 ? (canWrite(state.path) && state.path ? "This folder is empty. Drag files here or click Upload." : "Nothing here yet.")
+      : "No matches.";
+    list.append(el("div", { class: "empty", text: msg }));
+    return;
+  }
+  const allOn = rows.every((r) => state.selected.has(r.name));
+  const head = el("tr", {},
+    el("th", { class: "chk" }, el("input", { type: "checkbox", checked: allOn, "aria-label": "Select all", onchange: (e) => { rows.forEach((r) => e.target.checked ? state.selected.add(r.name) : state.selected.delete(r.name)); renderFiles(); } })),
+    el("th", { text: "Name" }), el("th", { class: "hide-sm", text: "Modified" }), el("th", { text: "Size" }));
+  const tbody = el("tbody");
+  for (const it of rows) {
+    const on = state.selected.has(it.name);
+    const open = () => it.isFolder ? openPath(join(state.path, it.name)) : previewFile(join(state.path, it.name));
+    tbody.append(el("tr", { class: "row" + (on ? " sel" : "") },
+      el("td", { class: "chk" }, el("input", { type: "checkbox", checked: on, "aria-label": "Select " + it.name, onchange: (e) => { e.target.checked ? state.selected.add(it.name) : state.selected.delete(it.name); renderFiles(); } })),
+      el("td", {}, (it.isFolder ? "📁 " : "📄 "), el("button", { class: "name", text: it.name, onclick: open })),
+      el("td", { class: "hide-sm", text: fmtDate(it.modified) }),
+      el("td", { text: it.isFolder ? "" : fmtSize(it.size) })));
+  }
+  list.append(el("table", {}, el("thead", {}, head), tbody));
+}
+
+// ---------- actions ----------
+async function uploadFiles(files) {
+  if (!files.length) return;
+  let ok = 0;
+  for (const f of files) {
+    if (f.size > MAX_MB * 1048576) { toast(f.name + " is over " + MAX_MB + " MB and was skipped", true); continue; }
+    const key = join(state.path, clean(f.name));
+    toast("Uploading " + f.name + "...");
+    let r = await sb.storage.from(BUCKET).upload(key, f, { upsert: false, contentType: f.type || "application/octet-stream" });
+    if (r.error && /exists|duplicate/i.test(r.error.message)) {
+      if (!confirm(f.name + " already exists. Replace it?")) continue;
+      r = await sb.storage.from(BUCKET).upload(key, f, { upsert: true, contentType: f.type || "application/octet-stream" });
+    }
+    if (r.error) { toast(f.name + ": " + r.error.message, true); continue; }
+    ok++;
+  }
+  if (ok) toast(ok + " file" + (ok > 1 ? "s" : "") + " uploaded");
+  await openPath(state.path);
+}
+
+async function newFolder() {
+  const raw = prompt("Folder name");
+  if (!raw) return;
+  const name = clean(raw);
+  if (!name) return;
+  const key = join(state.path, name) + "/" + PLACEHOLDER;
+  const r = await sb.storage.from(BUCKET).upload(key, new Blob([""]), { contentType: "text/plain", upsert: false });
+  if (r.error && !/exists|duplicate/i.test(r.error.message)) return toast(r.error.message, true);
+  await refreshFolders();
+  await openPath(state.path);
+}
+
+async function previewFile(key) {
+  const w = window.open("", "_blank");
+  const r = await sb.storage.from(BUCKET).createSignedUrl(key, 120);
+  if (r.error) { if (w) w.close(); return toast(r.error.message, true); }
+  if (w) w.location = r.data.signedUrl; else toast("Allow pop-ups to open files, or use Download", true);
+}
+
+async function downloadSelected(files) {
+  for (const f of files) {
+    const r = await sb.storage.from(BUCKET).download(join(state.path, f.name));
+    if (r.error) { toast(f.name + ": " + r.error.message, true); continue; }
+    const url = URL.createObjectURL(r.data);
+    const a = el("a", { href: url, download: f.name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+}
+
+async function collect(prefix) {
+  const out = [];
+  const r = await sb.storage.from(BUCKET).list(prefix, { limit: 1000 });
+  for (const x of r.data || []) {
+    if (x.id === null) out.push(...await collect(prefix + "/" + x.name));
+    else out.push(prefix + "/" + x.name);
+  }
+  return out;
+}
+
+async function deleteSelected() {
+  const names = [...state.selected];
+  if (!names.length) return;
+  if (!confirm("Delete " + names.length + " item(s)? This cannot be undone.")) return;
+  const keys = [];
+  for (const n of names) {
+    const it = state.items.find((i) => i.name === n);
+    const key = join(state.path, n);
+    if (it && it.isFolder) keys.push(...await collect(key)); else keys.push(key);
+  }
+  if (keys.length) {
+    const r = await sb.storage.from(BUCKET).remove(keys);
+    if (r.error) return toast(r.error.message, true);
+  }
+  if (state.path === "" && state.isAdmin) {
+    for (const n of names) await sb.from("folder_perms").delete().eq("folder", n);
+  }
+  toast("Deleted");
+  await refreshFolders();
+  await openPath(state.path);
+}
+
+// ---------- admin: manage access ----------
+async function openAccess() {
+  state.view = "access";
+  renderNav();
+  const main = $("main");
+  main.replaceChildren(el("div", { class: "empty", text: "Loading..." }));
+  await refreshFolders();
+  const [u, p] = await Promise.all([
+    sb.from("profiles").select("id,email,role").order("email"),
+    sb.from("folder_perms").select("id,user_id,folder,can_write").order("folder")
+  ]);
+  if (u.error || p.error) return main.replaceChildren(el("div", { class: "empty", text: (u.error || p.error).message }));
+  const users = u.data || [];
+  const byId = Object.fromEntries(users.map((x) => [x.id, x]));
+
+  const userSel = el("select", { id: "gUser" }, users.map((x) => el("option", { value: x.id, text: x.email })));
+  const folderSel = el("select", { id: "gFolder" }, state.folders.map((f) => el("option", { value: f, text: f })));
+  const levelSel = el("select", { id: "gLevel" }, el("option", { value: "r", text: "Read only" }), el("option", { value: "w", text: "Read and write" }));
+  const grant = el("button", { class: "primary", text: "Grant access", onclick: async () => {
+    if (!folderSel.value) return toast("Create a folder first", true);
+    const r = await sb.from("folder_perms").upsert({ user_id: userSel.value, folder: folderSel.value, can_write: levelSel.value === "w" }, { onConflict: "user_id,folder" });
+    if (r.error) return toast(r.error.message, true);
+    toast("Access saved");
+    openAccess();
+  } });
+
+  const permRows = (p.data || []).map((x) => el("tr", {},
+    el("td", { text: (byId[x.user_id] || {}).email || x.user_id }),
+    el("td", { text: x.folder }),
+    el("td", { text: x.can_write ? "Read and write" : "Read only" }),
+    el("td", {}, el("button", { class: "link", text: "Remove", onclick: async () => {
+      const r = await sb.from("folder_perms").delete().eq("id", x.id);
+      if (r.error) return toast(r.error.message, true);
+      openAccess();
+    } }))));
+
+  const userRows = users.map((x) => el("tr", {},
+    el("td", { text: x.email }),
+    el("td", { text: x.role }),
+    el("td", {}, x.id === state.user.id ? "" : el("button", { class: "link", text: x.role === "admin" ? "Make regular user" : "Make admin", onclick: async () => {
+      const r = await sb.from("profiles").update({ role: x.role === "admin" ? "user" : "admin" }).eq("id", x.id);
+      if (r.error) return toast(r.error.message, true);
+      openAccess();
+    } }))));
+
+  main.replaceChildren(el("div", { class: "panel" },
+    el("h2", { text: "Manage access" }),
+    el("p", { text: "Give a person access to a library (top-level folder). New people are added in Supabase under Authentication > Users." }),
+    el("div", { class: "inline" },
+      el("div", {}, el("label", { text: "Person" }), userSel),
+      el("div", {}, el("label", { text: "Library" }), folderSel),
+      el("div", {}, el("label", { text: "Permission" }), levelSel),
+      grant),
+    el("h2", { text: "Current access" }),
+    el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Person" }), el("th", { text: "Library" }), el("th", { text: "Permission" }), el("th", { text: "" }))),
+      el("tbody", {}, permRows.length ? permRows : el("tr", {}, el("td", { text: "No access granted yet." })))),
+    el("br"),
+    el("h2", { text: "People" }),
+    el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Email" }), el("th", { text: "Role" }), el("th", { text: "" }))), el("tbody", {}, userRows))));
+}
+
+init();
+</script>
+</body>
+</html>
